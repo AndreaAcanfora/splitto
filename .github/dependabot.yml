@@ -7,3 +7,14 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      nuget:
+        patterns: ["*"]
+    ignore:
+      # Major versions follow the .NET target framework and are upgraded by hand.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
