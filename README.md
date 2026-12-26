@@ -26,7 +26,8 @@ owes whom, in any currency, to the cent, and finds the smallest number of bank t
 - **Any currency.** Pay in dollars on a trip in euros: enter the rate once and it's remembered for the next expense.
 - **The fewest payments.** Not just "who owes what", but the shortest list of transfers to settle, and a button to
   mark each one paid.
-- **Your data is yours:** CSV export with one column per person, ready for a spreadsheet.
+- **Your data is yours:** CSV export with one column per person, ready for a spreadsheet (text that looks like a formula is
+  exported as plain text).
 - **Works on phones**, light and dark theme.
 
 | Expenses | On a phone |
@@ -113,7 +114,7 @@ export SPLITTO_TEST_DB="Host=localhost;Username=postgres;Password=postgres"   # 
 dotnet test
 ```
 
-25 tests. The domain tests cover splits and rounding, currency conversion, and the settlement algorithm against a
+26 tests. The domain tests cover splits and rounding, currency conversion, and the settlement algorithm against a
 brute-force optimum. The API tests start the real app with `WebApplicationFactory` on a fresh PostgreSQL database
 per test class: a trip from the first expense to everyone settled, deleting expenses, validation messages, links
 that only open their own group, database constraints, the CSV export and the rate limit. CI runs them against

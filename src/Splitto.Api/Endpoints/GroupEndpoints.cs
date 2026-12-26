@@ -303,6 +303,9 @@ public static partial class GroupEndpoints
 
         var csv = new StringBuilder();
         static string Cell(string value) =>
+            // Spreadsheets run cells starting with these as formulas, and anyone with the link can type one.
+            value is ['=' or '+' or '-' or '@' or '\t' or '\r', ..] ? Quote("'" + value) : Quote(value);
+        static string Quote(string value) =>
             value.IndexOfAny([',', '"', '\n', '\r']) >= 0 ? $"\"{value.Replace("\"", "\"\"")}\"" : value;
         // One column per member with their share, so a spreadsheet can total them.
         csv.AppendLine(string.Join(',', new[] { "date", "type", "description", "paid by", $"amount ({group.Currency})", "original amount", "original currency" }

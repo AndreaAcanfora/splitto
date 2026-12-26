@@ -139,6 +139,15 @@ public sealed class ApiTests(SplittoFactory factory) : IClassFixture<SplittoFact
     }
 
     [Fact]
+    public async Task ExportedTextIsNeverReadAsAFormula()
+    {
+        var group = await CreateGroup("EUR", "@Ada", "Bob");
+        await AddExpense(group, new("=HYPERLINK(\"http://example.com\")", Id(group, "@Ada"), 1000, SplitMode.Equal, Everyone(group)));
+        var csv = await _http.GetStringAsync($"/api/groups/{group.Token}/export.csv");
+        Assert.Contains(",expense,\"'=HYPERLINK(\"\"http://example.com\"\")\",'@Ada,10.00,", csv, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task MembersCanJoinLater()
     {
         var group = await CreateGroup("EUR", "Ada");
