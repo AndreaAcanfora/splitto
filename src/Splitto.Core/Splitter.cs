@@ -18,6 +18,9 @@ public readonly record struct SplitInput(Guid MemberId, long Value = 1);
 /// <summary>Divides amounts in cents so the parts always add up to the total exactly.</summary>
 public static class Splitter
 {
+    /// <summary>Largest weight of one person in a split by shares.</summary>
+    public const long MaxShares = 1_000_000;
+
     /// <summary>
     /// Splits <paramref name="totalCents"/> among the participants. Cents that don't divide evenly go to
     /// the participants with the largest remainders, ties broken by input order, so the result is
@@ -54,6 +57,10 @@ public static class Splitter
         {
             throw new SplitException("Shares must be zero or more, and at least one must be positive.");
         }
+        if (participants.Any(p => p.Value > MaxShares))
+        {
+            throw new SplitException("That's too many shares for one person.");
+        }
         long totalWeight = participants.Sum(p => p.Value);
         var parts = participants
             .Select((p, index) =>
@@ -76,6 +83,11 @@ public static class Splitter
         if (participants.Any(p => p.Value < 0))
         {
             throw new SplitException("Amounts can't be negative.");
+        }
+        // Checked first, so that adding up huge values can't overflow.
+        if (participants.Any(p => p.Value > totalCents))
+        {
+            throw new SplitException("One person's amount is more than the total.");
         }
         long sum = participants.Sum(p => p.Value);
         if (sum != totalCents)

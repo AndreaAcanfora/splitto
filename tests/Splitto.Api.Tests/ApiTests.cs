@@ -148,6 +148,21 @@ public sealed class ApiTests(SplittoFactory factory) : IClassFixture<SplittoFact
     }
 
     [Fact]
+    public async Task OutOfRangeNumbersAreValidationErrors()
+    {
+        var group = await CreateGroup();
+        var payer = Id(group, "Sara");
+        Assert.Equal("That exchange rate is out of range.", await Problem(await AddExpense(group,
+            new("Boat", payer, 1000, SplitMode.Equal, Everyone(group), Currency: "USD", ExchangeRate: 1e20m))));
+        Assert.Equal("The converted amount is too large.", await Problem(await AddExpense(group,
+            new("Boat", payer, 1000, SplitMode.Equal, Everyone(group), Currency: "USD", ExchangeRate: 1e9m))));
+        Assert.Equal("That's too many shares for one person.", await Problem(await AddExpense(group,
+            new("Boat", payer, 1000, SplitMode.Shares, [new(payer, long.MaxValue)]))));
+        Assert.Equal("Choose at least one person to split with.", await Problem(await AddExpense(group,
+            new("Boat", payer, 1000, SplitMode.Equal, null!))));
+    }
+
+    [Fact]
     public async Task MembersCanJoinLater()
     {
         var group = await CreateGroup("EUR", "Ada");

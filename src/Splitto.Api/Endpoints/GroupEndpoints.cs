@@ -15,8 +15,6 @@ namespace Splitto.Api.Endpoints;
 /// </summary>
 public static partial class GroupEndpoints
 {
-    private const long MaxCents = 100_000_000_00; // 100 million per expense is plenty
-
     public static void MapGroupEndpoints(this IEndpointRouteBuilder app)
     {
         var api = app.MapGroup("/api/groups");
@@ -147,11 +145,12 @@ public static partial class GroupEndpoints
             return Invalid("Describe the expense (up to 120 characters).");
         }
         var memberIds = group.Members.Select(m => m.Id).ToHashSet();
-        if (!memberIds.Contains(request.PaidById) || request.Participants.Any(p => !memberIds.Contains(p.MemberId)))
+        var participants = request.Participants ?? [];
+        if (!memberIds.Contains(request.PaidById) || participants.Any(p => !memberIds.Contains(p.MemberId)))
         {
             return Invalid("The payer and everyone in the split must be members of the group.");
         }
-        if (request.AmountCents is <= 0 or > MaxCents)
+        if (request.AmountCents is <= 0 or > Money.MaxCents)
         {
             return Invalid("The amount must be greater than zero.");
         }
@@ -171,7 +170,7 @@ public static partial class GroupEndpoints
         try
         {
             amount = Money.Convert(request.AmountCents, rate);
-            parts = Splitter.Split(amount, request.Mode, request.Participants.Select(p => new SplitInput(p.MemberId, p.Value)).ToList());
+            parts = Splitter.Split(amount, request.Mode, participants.Select(p => new SplitInput(p.MemberId, p.Value)).ToList());
         }
         catch (SplitException e)
         {
@@ -229,7 +228,7 @@ public static partial class GroupEndpoints
         {
             return Invalid("A payment goes from one member of the group to another.");
         }
-        if (request.AmountCents is <= 0 or > MaxCents)
+        if (request.AmountCents is <= 0 or > Money.MaxCents)
         {
             return Invalid("The amount must be greater than zero.");
         }

@@ -114,7 +114,7 @@ export SPLITTO_TEST_DB="Host=localhost;Username=postgres;Password=postgres"   # 
 dotnet test
 ```
 
-26 tests. The domain tests cover splits and rounding, currency conversion, and the settlement algorithm against a
+28 tests. The domain tests cover splits and rounding, currency conversion, and the settlement algorithm against a
 brute-force optimum. The API tests start the real app with `WebApplicationFactory` on a fresh PostgreSQL database
 per test class: a trip from the first expense to everyone settled, deleting expenses, validation messages, links
 that only open their own group, database constraints, the CSV export and the rate limit. CI runs them against

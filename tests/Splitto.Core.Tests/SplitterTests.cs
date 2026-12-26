@@ -61,6 +61,16 @@ public class SplitterTests
     }
 
     [Fact]
+    public void RejectsValuesThatWouldOverflow()
+    {
+        Assert.Throws<SplitException>(() => Splitter.Split(100, SplitMode.Shares, [new(A, long.MaxValue), new(B, long.MaxValue)]));
+        Assert.Throws<SplitException>(() => Splitter.Split(100, SplitMode.Exact, [new(A, long.MaxValue), new(B, long.MaxValue)]));
+        Assert.Throws<SplitException>(() => Money.Convert(100, decimal.MaxValue));
+        Assert.Throws<SplitException>(() => Money.Convert(100, 0.000000001m));
+        Assert.Throws<SplitException>(() => Money.Convert(Money.MaxCents, 2m));
+    }
+
+    [Fact]
     public void MoneyConversions()
     {
         Assert.Equal(1234, Money.ToCents(12.34m));
